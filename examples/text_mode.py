@@ -3,22 +3,26 @@ Modo texto — útil para testar sem microfone.
 Você digita a pergunta e ouve a resposta em voz.
 """
 import os
-from gtts import gTTS
-from openai import OpenAI
-from playsound import playsound
+import subprocess
 import tempfile
+import sounddevice as sd
+import soundfile as sf
+from groq import Groq
+from gtts import gTTS
 from dotenv import load_dotenv
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+LLM_MODEL = "openai/gpt-oss-120b"
 
 
 def chat(user_message: str) -> str:
     response = client.chat.completions.create(
-        model="gpt-3.5-turbo",
+        model=LLM_MODEL,
         messages=[
-            {"role": "system", "content": "Você é um assistente prestativo."},
+            {"role": "system", "content": "Você é um assistente prestativo. Responda em português."},
             {"role": "user", "content": user_message},
         ],
     )
@@ -28,9 +32,19 @@ def chat(user_message: str) -> str:
 def speak(text: str, lang: str = "pt") -> None:
     tts = gTTS(text=text, lang=lang)
     tmp = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False)
+    tmp.close()
     tts.save(tmp.name)
-    playsound(tmp.name)
+
+    # Converte mp3 para wav e toca com sounddevice
+    wav_path = tmp.name.replace(".mp3", ".wav")
+    subprocess.run(["ffmpeg", "-y", "-i", tmp.name, wav_path],
+                   capture_output=True, check=True)
+    data, samplerate = sf.read(wav_path)
+    sd.play(data, samplerate)
+    sd.wait()
+
     os.unlink(tmp.name)
+    os.unlink(wav_path)
 
 
 if __name__ == "__main__":
@@ -41,7 +55,7 @@ if __name__ == "__main__":
             if not question:
                 continue
             answer = chat(question)
-            print(f"🤖 ChatGPT: {answer}")
+            print(f"🤖 Resposta: {answer}")
             speak(answer)
         except KeyboardInterrupt:
             print("\n👋 Até mais!")

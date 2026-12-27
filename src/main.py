@@ -1,12 +1,11 @@
 import os
+import subprocess
 import tempfile
 import sounddevice as sd
 import soundfile as sf
-import numpy as np
 import whisper
 from groq import Groq
 from gtts import gTTS
-from playsound import playsound
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -16,6 +15,7 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 SAMPLE_RATE = 16000
 DURATION = 5
 WHISPER_MODEL = "base"
+LLM_MODEL = "openai/gpt-oss-120b"
 
 conversation_history = []
 
@@ -47,7 +47,7 @@ def transcribe_audio(audio_path: str, model_name: str = WHISPER_MODEL) -> str:
 def chat_with_groq(user_message: str) -> str:
     conversation_history.append({"role": "user", "content": user_message})
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=LLM_MODEL,
         messages=[
             {"role": "system", "content": "Você é um assistente prestativo e conversacional. Responda de forma clara e concisa em português."},
             *conversation_history,
@@ -66,10 +66,9 @@ def text_to_speech(text: str, lang: str = "pt") -> None:
     tts.save(tmp.name)
     
     # Converte mp3 para wav e toca com sounddevice
-    import subprocess
     wav_path = tmp.name.replace(".mp3", ".wav")
     subprocess.run(["ffmpeg", "-y", "-i", tmp.name, wav_path], 
-                   capture_output=True)
+                   capture_output=True, check=True)
     data, samplerate = sf.read(wav_path)
     sd.play(data, samplerate)
     sd.wait()
@@ -83,7 +82,7 @@ def text_to_speech(text: str, lang: str = "pt") -> None:
 
 def run():
     print("=" * 50)
-    print("  🎤 Voice ChatGPT — Whisper + Groq + gTTS")
+    print("  🎤 Chatbot de voz — Whisper + Groq + gTTS")
     print("=" * 50)
     print("Pressione Ctrl+C para encerrar.\n")
 

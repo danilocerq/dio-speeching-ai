@@ -1,7 +1,6 @@
-openai>=1.0.0
+groq
 openai-whisper
 gtts
-playsound==1.2.2
 sounddevice
 soundfile
 numpy

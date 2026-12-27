@@ -1,12 +1,12 @@
 # 🎤 dio-speeching-ai
 
-Conversa por voz com IA usando **Whisper** (Speech-to-Text), **Groq + LLaMA 3** (LLM) e **gTTS** (Text-to-Speech).
+Conversa por voz com IA usando **Whisper** (Speech-to-Text), **Groq + GPT-OSS 120B** (LLM) e **gTTS** (Text-to-Speech).
 
 ## 🔄 Como funciona
 
 1. O usuário fala — o áudio é capturado pelo microfone
 2. **Whisper** transcreve a fala para texto (suporta múltiplos idiomas)
-3. O texto é enviado ao **LLaMA 3** via **Groq API** (gratuito)
+3. O texto é enviado ao **GPT-OSS 120B** via **Groq API** (gratuito)
 4. A resposta é sintetizada em voz pelo **Google Text-to-Speech (gTTS)**
 
 ## 🛠️ Tecnologias
@@ -14,7 +14,7 @@ Conversa por voz com IA usando **Whisper** (Speech-to-Text), **Groq + LLaMA 3** 
 | Tecnologia | Papel |
 |---|---|
 | [Whisper](https://github.com/openai/whisper) | Speech-to-Text (ASR) |
-| [Groq + LLaMA 3](https://console.groq.com) | Modelo de linguagem (gratuito) |
+| [Groq + GPT-OSS 120B](https://console.groq.com) | Modelo de linguagem (gratuito) |
 | [gTTS](https://gtts.readthedocs.io/) | Text-to-Speech |
 
 ## ⚙️ Pré-requisitos
@@ -41,7 +41,7 @@ brew install ffmpeg
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/DecadenceDan/dio-speeching-ai.git
+git clone https://github.com/danilocerq/dio-speeching-ai.git
 cd dio-speeching-ai
 
 # 2. Crie e ative o ambiente virtual
@@ -53,7 +53,7 @@ source .venv/bin/activate  # Linux/macOS
 pip install -r requirements.txt
 
 # 4. Configure a chave de API
-cp .env.example .env
+cp .env.example .env  # No Prompt de Comando do Windows: copy .env.example .env
 # Edite o .env e adicione sua GROQ_API_KEY
 ```
 
